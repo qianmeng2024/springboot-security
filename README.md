@@ -1,53 +1,43 @@
 # Spring Boot Security
 
-A Spring Boot 3.2.0 application with username and password login and a protected `Hello World` endpoint. It listens on `127.0.0.1:8080` and uses a fixed in-memory account for local testing.
+Spring Boot 3.2.0 service with session-based login and a protected `Hello World` endpoint.
 
 ## Run locally
 
-Install JDK 17 and Maven 3.6.3 or later. From the project directory, run the tests and start the application in separate commands.
+Install JDK 17 and Maven 3.6.3 or later. Run these commands from the project folder.
 
 ```powershell
 mvn test
 mvn spring-boot:run
 ```
 
-## API
-
-| Request | Result |
-| --- | --- |
-| `GET /api/csrf` | Returns `headerName` and `token` for the current session. Authentication is optional. |
-| `POST /api/login` | Accepts `username` and `password` as URL-encoded form fields. A successful login returns `200` and establishes an authenticated session. Incorrect credentials return `401`. |
-| `GET /api/hello` | Returns `200` and the exact `text/plain` body `Hello World` with an authenticated session. Without one, it returns `401`. |
-| `POST /api/logout` | Returns `200` and invalidates the session. |
-
-The login and logout requests require the CSRF header and the same session cookie used when retrieving the token. A missing or invalid token returns `403`.
-
 ## Try the API in PowerShell
 
-Keep the server running and open another terminal. `-SessionVariable` saves the session in memory so `-WebSession` can reuse its cookie.
+`GET /api/hello` returns plain-text `Hello World` for an authenticated session or `401` otherwise. Login accepts URL-encoded fields. Login and logout require the CSRF token header and session cookie from `GET /api/csrf`. Missing or invalid tokens return `403`.
+
+With the server running at `127.0.0.1:8080`, run this example with the built-in test account. It fetches a fresh CSRF token after login.
 
 ```powershell
-$securityBase = 'http://127.0.0.1:8080'
-$securityCsrf = Invoke-RestMethod -Uri "$securityBase/api/csrf" -SessionVariable securitySession
-$securityHeaders = @{}
-$securityHeaders[$securityCsrf.headerName] = $securityCsrf.token
+& {
+    $ErrorActionPreference = 'Stop'
+    $base = 'http://127.0.0.1:8080'
+    $csrf = Invoke-RestMethod "$base/api/csrf" -SessionVariable session
+    $headers = @{ $csrf.headerName = $csrf.token }
+    Invoke-RestMethod "$base/api/login" -Method Post -WebSession $session -Headers $headers `
+        -ContentType 'application/x-www-form-urlencoded' -Body @{ username = 'test'; password = '123456' }
 
-Invoke-RestMethod -Method Post -Uri "$securityBase/api/login" -WebSession $securitySession `
-    -Headers $securityHeaders -ContentType 'application/x-www-form-urlencoded' `
-    -Body @{ username = 'test'; password = '123456' }
+    $hello = Invoke-RestMethod "$base/api/hello" -WebSession $session
+    if ($hello -cne 'Hello World') { throw 'Expected Hello World.' }
+    $hello
 
-Invoke-RestMethod -Uri "$securityBase/api/hello" -WebSession $securitySession
+    $csrf = Invoke-RestMethod "$base/api/csrf" -WebSession $session
+    Invoke-RestMethod "$base/api/logout" -Method Post -WebSession $session -Headers @{ $csrf.headerName = $csrf.token }
+    try { Invoke-RestMethod "$base/api/hello" -WebSession $session | Out-Null }
+    catch {
+        if ([int]$_.Exception.Response.StatusCode -ne 401) { throw }
+        'Logout verified with HTTP 401'
+        return
+    }
+    throw 'Expected HTTP 401 after logout.'
+}
 ```
-
-The final command prints `Hello World`. Retrieve a fresh CSRF token after logging in, then send it with the logout request.
-
-```powershell
-$securityCsrf = Invoke-RestMethod -Uri "$securityBase/api/csrf" -WebSession $securitySession
-$securityHeaders = @{}
-$securityHeaders[$securityCsrf.headerName] = $securityCsrf.token
-
-Invoke-RestMethod -Method Post -Uri "$securityBase/api/logout" -WebSession $securitySession `
-    -Headers $securityHeaders
-```
-
-A subsequent `GET /api/hello` using that session returns `401`.
