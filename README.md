@@ -1,21 +1,24 @@
 # Spring Boot Security
 
+## Overview
+
 Spring Boot 3.2.0 service with session-based login and a protected `Hello World` endpoint.
 
-## Run locally
+## Installation
 
-Install JDK 17 and Maven 3.6.3 or later. Run these commands from the project folder.
+Install JDK 17 and Maven 3.6.3 or later, then open the folder containing `pom.xml`. Maven downloads the dependencies on the first build or run.
+
+## Usage
+
+Start the service from the project folder.
 
 ```powershell
-mvn test
 mvn spring-boot:run
 ```
 
-## Try the API in PowerShell
-
 `GET /api/hello` returns plain-text `Hello World` for an authenticated session or `401` otherwise. Login accepts URL-encoded fields. Login and logout require the CSRF token header and session cookie from `GET /api/csrf`. Missing or invalid tokens return `403`.
 
-With the server running at `127.0.0.1:8080`, run this example with the built-in test account. It fetches a fresh CSRF token after login.
+With the server running at `127.0.0.1:8080`, open a second PowerShell terminal and run this example with the built-in test account. It fetches a fresh CSRF token after login.
 
 ```powershell
 & {
@@ -41,3 +44,11 @@ With the server running at `127.0.0.1:8080`, run this example with the built-in 
     throw 'Expected HTTP 401 after logout.'
 }
 ```
+
+## Contributing
+
+Run `mvn test` to check changes. Add relevant login, logout, or CSRF cases to `SecurityIntegrationTest.java` when modifying session behavior.
+
+## License
+
+The project license is currently undeclared.
