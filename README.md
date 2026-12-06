@@ -598,3 +598,9 @@ SameSite=Lax 为浏览器跨站请求提供基础限制。
 
 
 ## Contributing
+
+Run `mvn test` to check changes. Add relevant login, logout, or CSRF cases to `SecurityIntegrationTest.java` when modifying session behavior.
+
+## License
+
+The project license is currently undeclared.
