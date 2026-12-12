@@ -1,24 +1,24 @@
 # Spring Boot Security
 
-## Overview
+## 概述
 
-Spring Boot 3.2.0 service with session-based login and a protected `Hello World` endpoint.
+基于 Spring Boot 3.2.0 的服务，使用会话登录，并提供受保护的 `Hello World` 接口。
 
-## Installation
+## 安装
 
-Install JDK 17 and Maven 3.6.3 or later, then open the folder containing `pom.xml`. Maven downloads the dependencies on the first build or run.
+安装 JDK 17 和 Maven 3.6.3 或更高版本，然后打开包含 `pom.xml` 的目录。Maven 会在首次构建或运行时下载依赖。
 
-## Usage
+## 使用
 
-Start the service from the project folder.
+在项目目录中启动服务。
 
 ```powershell
 mvn spring-boot:run
 ```
 
-`GET /api/hello` returns plain-text `Hello World` for an authenticated session or `401` otherwise. Login accepts URL-encoded fields. Login and logout require the CSRF token header and session cookie from `GET /api/csrf`. Missing or invalid tokens return `403`.
+通过已认证会话调用 `GET /api/hello` 会返回纯文本 `Hello World`。未认证时返回 `401`。登录接口接收经过 URL 编码的表单字段。登录和登出时，需要传入从 `GET /api/csrf` 获取的 CSRF 令牌请求头和会话 Cookie。令牌缺失或无效时返回 `403`。
 
-With the server running at `127.0.0.1:8080`, open a second PowerShell terminal and run this example with the built-in test account. It fetches a fresh CSRF token after login.
+服务在 `127.0.0.1:8080` 运行后，另开一个 PowerShell 终端，使用内置测试账户运行下面的示例。示例会在登录后重新获取 CSRF 令牌。
 
 ```powershell
 & {
@@ -45,10 +45,10 @@ With the server running at `127.0.0.1:8080`, open a second PowerShell terminal a
 }
 ```
 
-## Contributing
+## 参与贡献
 
-Run `mvn test` to check changes. Add relevant login, logout, or CSRF cases to `SecurityIntegrationTest.java` when modifying session behavior.
+运行 `mvn test` 检查修改。更改会话行为时，在 `SecurityIntegrationTest.java` 中添加相应的登录、登出或 CSRF 测试用例。
 
-## License
+## 许可证
 
-The project license is currently undeclared.
+项目尚未声明许可证。
